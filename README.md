@@ -2,7 +2,7 @@
 
 [Live demo](https://cella-delta.vercel.app)
 
-<img src="assets/cella-list-view.jpg" alt="Cella wine cellar dashboard showing a searchable wine collection" width="900">
+<img src="assets/cella-list-view.webp" alt="Cella wine cellar dashboard showing a searchable wine collection" width="900">
 
 Cella is a responsive personal wine-cellar management app. It lets users browse, search, sort, add, edit and delete wines from a collection, with data saved in the browser so the cellar remains available between visits on the same device.
 
