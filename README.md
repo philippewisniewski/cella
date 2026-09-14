@@ -1,6 +1,6 @@
 # Cella — Personal Wine Cellar Manager
 
-[Live demo](https://cella-delta.vercel.app) · [Portfolio](https://github.com/philippewisniewski/portfolio)
+[Live demo](https://cella-delta.vercel.app)
 
 <img src="assets/cella-list-view.jpg" alt="Cella wine cellar dashboard showing a searchable wine collection" width="900">
 
