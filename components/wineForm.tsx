@@ -3,10 +3,11 @@
 import { useState } from 'react'
 import type { Wine, WineType } from '@/lib/types'
 
-// A blank wine object to use when adding a new wine.
+// A blank wine object to use when adding a new wine. The id is assigned on
+// save (see `newId`), not here — this object is created once per module load,
+// so an id set here would be shared by every wine added in the same session.
 const BLANK: Wine = {
-    // Generate a unique ID for the new wine. If `crypto` is available, use `crypto.randomUUID()`, otherwise fallback to 'new'.
-    id: typeof crypto !== 'undefined' ? crypto.randomUUID() : 'new',
+    id: '',
     name: '',
     producer: '',
     type: 'red',
@@ -25,6 +26,12 @@ const BLANK: Wine = {
     tastingNotes: '',
     readyToDrink: false,
 }
+
+// A fresh unique id for a new wine. `crypto.randomUUID` is only available in
+// secure contexts (https / localhost), so fall back to a time-based id.
+const newId = () =>
+    crypto.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 
 export default function WineForm({
     wine,
@@ -305,7 +312,7 @@ export default function WineForm({
             <div className="flex items-center gap-4">
                 <button
                     type="button"
-                    onClick={() => onSave(form)}
+                    onClick={() => onSave(wine ? form : { ...form, id: newId() })}
                     className="cursor-pointer bg-primary px-4 py-[7px] text-sm text-white hover:bg-primary-hover active:bg-primary-active"
                 >
                     Save

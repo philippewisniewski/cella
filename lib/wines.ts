@@ -40,6 +40,13 @@ export function loadWines(): Wine[] | null {
   }
 }
 
+// The cellar to modify from pages outside the dashboard (add / edit): the saved
+// cellar if there is one, otherwise the seed. Falling back to [] here would
+// wipe the seed when someone lands on /add or /edit before anything is saved.
+export function loadCellar(): Wine[] {
+  return loadWines() ?? SEED;
+}
+
 // Write the whole cellar. A no-op on the server.
 export function saveWines(wines: Wine[]): void {
   if (typeof window === "undefined") return;

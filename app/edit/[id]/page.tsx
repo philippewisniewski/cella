@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, use } from 'react'
 import WineForm from '@/components/wineForm'
-import { loadWines, saveWines, getWineById } from '@/lib/wines'
+import { loadCellar, loadWines, saveWines, getWineById } from '@/lib/wines'
 import type { Wine } from '@/lib/types'
 
 export default function EditWinePage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,7 +28,7 @@ export default function EditWinePage({ params }: { params: Promise<{ id: string 
 
   // Save → replace by id in the localStorage-backed cellar, then return home.
   const handleSave = (updated: Wine) => {
-    const current = loadWines() ?? []
+    const current = loadCellar()
     saveWines(current.map((w) => (w.id === updated.id ? updated : w)))
     router.push('/')
   }

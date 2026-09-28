@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import WineForm from '@/components/wineForm'
-import { loadWines, saveWines } from '@/lib/wines'
+import { loadCellar, saveWines } from '@/lib/wines'
 import type { Wine } from '@/lib/types'
 
 export default function AddWinePage() {
@@ -10,7 +10,7 @@ export default function AddWinePage() {
 
   // Save → merge into the localStorage-backed cellar, then return home.
   const handleSave = (wine: Wine) => {
-    const current = loadWines() ?? []
+    const current = loadCellar()
     saveWines([...current, wine])
     router.push('/')
   }
