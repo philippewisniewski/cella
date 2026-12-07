@@ -1,0 +1,12 @@
+{
+  "name": "cella",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "embed": "node embed-wines.ts",
+    "search": "node search-wines.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}
