@@ -17,6 +17,7 @@ type Wine = {
   country: string;
   description: string;
   tasting_notes: string;
+  pairing: string; // body, sweetness and food matches
   ready_to_drink: number; // 0 or 1 — stored for filtering, not embedded
   price_gbp: number; // stored for filtering, not embedded
 };
@@ -30,6 +31,7 @@ function wineToText(w: Wine): string {
     `Grapes: ${w.grapes}.`,
     w.description,
     `Tasting notes: ${w.tasting_notes}`,
+    `Style and food: ${w.pairing}`,
   ].join(" ");
 }
 
@@ -38,7 +40,7 @@ db.loadExtension(VEC1_PATH);
 const wines = db
   .prepare(
     `SELECT id, name, producer, type, grapes, appellation, region, country,
-            description, tasting_notes, ready_to_drink, price_gbp
+            description, tasting_notes, pairing, ready_to_drink, price_gbp
      FROM wines ORDER BY id`
   )
   .all() as unknown as Wine[];
