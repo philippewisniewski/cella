@@ -33,8 +33,6 @@ function wineToText(w: Wine): string {
 
 const db = new DatabaseSync(DB_PATH, { allowExtension: true });
 db.loadExtension(VEC1_PATH);
-db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS wine_vectors USING vec1(embedding)`);
-
 const wines = db
   .prepare(
     `SELECT id, name, producer, type, grapes, appellation, region, country,
@@ -44,27 +42,30 @@ const wines = db
   .all() as unknown as Wine[];
 
 // 1. Make the vectors, a batch at a time.
-const vectors: Array<[id: number, vector: number[]]> = [];
+const vectors: Array<[id: number, type: string, vector: number[]]> = [];
 for (let i = 0; i < wines.length; i += BATCH_SIZE) {
   const batch = wines.slice(i, i + BATCH_SIZE);
   const results = await embedMany(batch.map(wineToText));
-  batch.forEach((wine, j) => vectors.push([wine.id, results[j]]));
+  batch.forEach((wine, j) => vectors.push([wine.id, wine.type, results[j]]));
   console.log(`Embedded ${Math.min(i + BATCH_SIZE, wines.length)}/${wines.length}`);
 }
 
 // 2. Save them all in one transaction (wine.id becomes the vec1 rowid).
-const insert = db.prepare(
-  `INSERT INTO wine_vectors(rowid, embedding) VALUES (?, vec1_from_json(?))`
-);
+//    The table is rebuilt each run; `type` is a metadata column so searches can filter on it.
+//    If anything fails, the rollback keeps the previous vectors.
 db.exec("BEGIN");
 try {
-  db.exec(`DELETE FROM wine_vectors`); // start fresh so re-runs don't clash
-  for (const [id, vector] of vectors) insert.run(id, JSON.stringify(vector));
+  db.exec(`DROP TABLE IF EXISTS wine_vectors`);
+  db.exec(`CREATE VIRTUAL TABLE wine_vectors USING vec1(embedding, type)`);
+  const insert = db.prepare(
+    `INSERT INTO wine_vectors(rowid, embedding, type) VALUES (?, vec1_from_json(?), ?)`
+  );
+  for (const [id, type, vector] of vectors) insert.run(id, JSON.stringify(vector), type);
   db.exec("COMMIT");
 } catch (err) {
   db.exec("ROLLBACK");
   throw err;
 }
 
-console.log(`Saved ${vectors.length} vectors, ${vectors[0]?.[1].length} numbers each.`);
+console.log(`Saved ${vectors.length} vectors, ${vectors[0]?.[2].length} numbers each.`);
 db.close();

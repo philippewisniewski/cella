@@ -6,3 +6,4 @@ node_modules/
 vec1.so
 vec1.dylib
 vec1.dll
+vec1.c
